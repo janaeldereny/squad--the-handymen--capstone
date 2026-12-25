@@ -1,7 +1,7 @@
-const BASE_URL = "https://jsonplaceholder.typicode.com";
+const BASE_URL = "http://localhost:5000/api/"
 
 const TECHNICIANS = "/users";
-const BOOKINGS = "/posts";
+const BOOKINGS = "/activities";
 const REMINDERS = "/todos";
 
 export async function fetchJson(url, options = {}) {
