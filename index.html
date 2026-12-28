@@ -19,6 +19,35 @@
 
     <section>
       <h2>Bookings</h2>
+
+      <form id="booking-form" class="card booking-form" novalidate>
+        <div class="field">
+          <label for="title">Title</label>
+          <input id="title" name="title" type="text" required aria-describedby="title-error" />
+          <p id="title-error" class="field-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <input id="category" name="category" type="text" required aria-describedby="category-error" />
+          <p id="category-error" class="field-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status" required aria-describedby="status-error">
+            <option value="">Choose a status</option>
+            <option value="open">Open</option>
+            <option value="in_progress">In progress</option>
+            <option value="completed">Completed</option>
+          </select>
+          <p id="status-error" class="field-error"></p>
+        </div>
+
+        <button type="submit">Add booking</button>
+        <p id="form-message" role="status"></p>
+      </form>
+
       <div id="bookings-list"></div>
     </section>
 
@@ -29,5 +58,6 @@
   </main>
 
   <script type="module" src="app.js"></script>
+  <script type="module" src="bookingForm.js"></script>
 </body>
 </html>

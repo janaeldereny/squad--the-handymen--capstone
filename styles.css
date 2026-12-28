@@ -60,3 +60,33 @@ h2 { margin-top: 32px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
 }
 .toast-error { background: #c0392b; }
 .toast-hide { opacity: 0; }
+
+
+
+/* Booking form: paste at the end of styles.css */
+.booking-form { display: grid; gap: 12px; margin-bottom: 16px; }
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 600; }
+.field input, .field select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+}
+.field [aria-invalid="true"] { border-color: #c0392b; }
+.field-error, #form-message { margin: 0; font-size: 0.9rem; }
+.field-error, #form-message.is-error { color: #c0392b; }
+.field-error:empty, #form-message:empty { display: none; }
+.booking-form button {
+  justify-self: start;
+  font: inherit;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #333;
+  color: #fff;
+  cursor: pointer;
+}
+.booking-form button:disabled { opacity: 0.6; cursor: wait; }
