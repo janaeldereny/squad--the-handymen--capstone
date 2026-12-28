@@ -44,8 +44,11 @@
           <p id="status-error" class="field-error"></p>
         </div>
 
-        <button type="submit">Add booking</button>
-        <p id="form-message" role="status"></p>
+        <div class="actions">
+          <button type="submit">Add booking</button>
+          <button type="button" id="cancel-edit" hidden>Cancel</button>
+        </div>
+        <p id="form-message" role="alert"></p>
       </form>
 
       <div id="bookings-list"></div>
@@ -58,6 +61,5 @@
   </main>
 
   <script type="module" src="app.js"></script>
-  <script type="module" src="bookingForm.js"></script>
 </body>
 </html>

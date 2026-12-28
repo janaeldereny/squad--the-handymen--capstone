@@ -1,4 +1,4 @@
-//Toast
+// Toasts
 function getToastContainer() {
   let container = document.getElementById("toast-container");
   if (!container) {
@@ -10,20 +10,23 @@ function getToastContainer() {
   return container;
 }
 
-export function showErrorToast(message, duration = 4000) {
+function showToast(message, type, duration = 4000) {
   const toast = document.createElement("div");
-  toast.className = "toast toast-error";
-  toast.setAttribute("role", "alert");
+  toast.className = `toast toast-${type}`;
+  toast.setAttribute("role", type === "error" ? "alert" : "status");
   toast.textContent = message;
   getToastContainer().appendChild(toast);
 
   setTimeout(() => {
     toast.classList.add("toast-hide");
-    toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+    setTimeout(() => toast.remove(), 300);
   }, duration);
 }
 
-//Loading 
+export const showErrorToast = (message) => showToast(message, "error");
+export const showSuccessToast = (message) => showToast(message, "success");
+
+// Loading
 export function showLoading(container) {
   container.innerHTML = `
     <div class="loading-state" role="status">
@@ -32,18 +35,29 @@ export function showLoading(container) {
     </div>`;
 }
 
-//Empty
+// Empty
 export function showEmpty(container, message = "Nothing here yet.") {
-  container.innerHTML = `
-    <div class="empty-state">
-      <p>${message}</p>
-    </div>`;
+  container.innerHTML = `<div class="empty-state"><p>${message}</p></div>`;
 }
 
+// Error: stays on screen and offers a retry
+export function showError(container, message, onRetry) {
+  container.innerHTML = `<div class="error-state" role="alert"><p></p><button type="button">Try again</button></div>`;
+  container.querySelector("p").textContent = message;
+  container.querySelector("button").addEventListener("click", onRetry);
+}
+
+// Remembers the newest request per container, so a slow old one can't overwrite it
+const latest = new WeakMap();
+
 export async function loadInto(container, fetcher, renderFn, emptyMessage) {
+  const request = (latest.get(container) || 0) + 1;
+  latest.set(container, request);
   showLoading(container);
+
   try {
     const data = await fetcher();
+    if (latest.get(container) !== request) return;
     if (!data || (Array.isArray(data) && data.length === 0)) {
       showEmpty(container, emptyMessage);
       return;
@@ -51,9 +65,9 @@ export async function loadInto(container, fetcher, renderFn, emptyMessage) {
     container.innerHTML = "";
     renderFn(data, container);
   } catch (error) {
-    container.innerHTML = "";
-    showErrorToast(error.message);
-  } finally {
-    container.querySelector(".loading-state")?.remove();
+    if (latest.get(container) !== request) return;
+    showError(container, `Couldn't load this list. ${error.message}`, () =>
+      loadInto(container, fetcher, renderFn, emptyMessage)
+    );
   }
 }
