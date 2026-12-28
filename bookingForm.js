@@ -1,4 +1,4 @@
-import { createBooking, updateBooking } from "./apiServices.js";
+import { createBooking, updateBooking } from "./services/apiService.js";
 import { showSuccessToast } from "./ui.js";
 
 const STATUSES = ["open", "in_progress", "completed"];
