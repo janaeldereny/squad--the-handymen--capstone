@@ -1,53 +1,77 @@
-import { getTechnicians, getBookings, getReminders } from "./apiServices.js";
-import { loadInto } from "./ui.js";
+import { getTechnicians, getBookings, getReminders, cancelBooking } from "./apiServices.js";
+import { loadInto, showSuccessToast, showErrorToast } from "./ui.js";
+import { initBookingForm } from "./bookingForm.js";
 
+const STATUS_LABELS = { open: "Open", in_progress: "In progress", completed: "Completed" };
+const bookingsList = document.getElementById("bookings-list");
+const form = initBookingForm(loadBookings);
+
+// textContent (not innerHTML) so server data is never run as HTML
+function element(tag, text, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+
+function actionButton(label, onClick) {
+  const button = element("button", label);
+  button.type = "button";
+  button.addEventListener("click", () => onClick(button));
+  return button;
+}
+
+async function removeBooking(booking, button) {
+  if (form.isBusy() || !confirm(`Delete "${booking.title}"?`)) return;
+  button.disabled = true;
+  try {
+    await cancelBooking(booking.id);
+    form.forget(booking.id);
+    showSuccessToast("Booking deleted.");
+    loadBookings();
+  } catch (error) {
+    button.disabled = false;
+    showErrorToast(`Couldn't delete the booking. ${error.message}`);
+  }
+}
 
 function renderTechnicians(technicians, container) {
   technicians.forEach((t) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `<strong>${t.name}</strong><br><small>${t.email}</small>`;
+    const card = element("div", "", "card");
+    card.append(element("strong", t.name), element("br", ""), element("small", t.email));
     container.appendChild(card);
   });
 }
 
 function renderBookings(bookings, container) {
-  // /posts returns 100 items, so show only the first 10
-  bookings.slice(0, 10).forEach((b) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.textContent = b.title;
+  bookings.forEach((booking) => {
+    const card = element("div", "", "card booking-card");
+    const info = element("div", "");
+    info.append(
+      element("strong", booking.title),
+      element("br", ""),
+      element("small", `${booking.category}, ${STATUS_LABELS[booking.status] ?? booking.status}`)
+    );
+    const actions = element("div", "", "actions");
+    actions.append(
+      actionButton("Edit", () => form.edit(booking)),
+      actionButton("Delete", (button) => removeBooking(booking, button))
+    );
+    card.append(info, actions);
     container.appendChild(card);
   });
 }
 
 function renderReminders(reminders, container) {
   reminders.slice(0, 10).forEach((r) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.textContent = `${r.completed ? "✅" : "⬜"} ${r.title}`;
-    container.appendChild(card);
+    container.appendChild(element("div", `${r.completed ? "✅" : "⬜"} ${r.title}`, "card"));
   });
 }
 
-loadInto(
-  document.getElementById("technicians-list"),
-  getTechnicians,
-  //() => Promise.resolve([]),  //for testing, we can use an empty array to simulate no Technicians
-  renderTechnicians,
-  "No technicians found yet."
-);
+function loadBookings() {
+  return loadInto(bookingsList, getBookings, renderBookings, "No bookings yet. Add one with the form above.");
+}
 
-loadInto(
-  document.getElementById("bookings-list"),
-  getBookings,
-  renderBookings,
-  "No bookings yet."
-);
-
-loadInto(
-  document.getElementById("reminders-list"),
-  getReminders,
-  renderReminders,
-  "No reminders yet."
-);
+loadInto(document.getElementById("technicians-list"), getTechnicians, renderTechnicians, "No technicians found yet.");
+loadBookings();
+loadInto(document.getElementById("reminders-list"), getReminders, renderReminders, "No reminders yet.");

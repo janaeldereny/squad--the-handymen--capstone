@@ -5,8 +5,8 @@ body {
   padding: 24px;
   background: #fafafa;
   color: #222;
+  overflow-wrap: anywhere;
 }
-
 h1 { text-align: center; }
 h2 { margin-top: 32px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
 
@@ -18,8 +18,29 @@ h2 { margin-top: 32px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
   border: 1px solid #ddd;
   border-radius: 8px;
 }
+.booking-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
 
-/* Loading */
+/* Buttons */
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button, .error-state button {
+  font: inherit;
+  padding: 8px 16px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+}
+.actions button[type="submit"] { background: #333; color: #fff; }
+button:disabled { opacity: 0.6; cursor: wait; }
+
+/* Loading, empty, error */
 .loading-state {
   display: flex;
   flex-direction: column;
@@ -36,11 +57,10 @@ h2 { margin-top: 32px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+.empty-state, .error-state { text-align: center; padding: 32px; color: #666; }
+.error-state { color: #c0392b; }
 
-/* Empty */
-.empty-state { text-align: center; padding: 32px; color: #666; }
-
-/* Toast */
+/* Toasts */
 #toast-container {
   position: fixed;
   top: 16px;
@@ -49,21 +69,20 @@ h2 { margin-top: 32px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
   flex-direction: column;
   gap: 8px;
   z-index: 9999;
+  max-width: calc(100% - 32px);
 }
 .toast {
   padding: 12px 16px;
   border-radius: 8px;
   color: #fff;
   box-shadow: 0 4px 12px rgba(0,0,0,.2);
-  opacity: 1;
   transition: opacity .3s ease;
 }
 .toast-error { background: #c0392b; }
+.toast-success { background: #1e7a43; }
 .toast-hide { opacity: 0; }
 
-
-
-/* Booking form: paste at the end of styles.css */
+/* Booking form */
 .booking-form { display: grid; gap: 12px; margin-bottom: 16px; }
 .field { display: grid; gap: 4px; }
 .field label { font-weight: 600; }
@@ -76,17 +95,7 @@ h2 { margin-top: 32px; border-bottom: 2px solid #ddd; padding-bottom: 6px; }
   color: #222;
 }
 .field [aria-invalid="true"] { border-color: #c0392b; }
-.field-error, #form-message { margin: 0; font-size: 0.9rem; }
-.field-error, #form-message.is-error { color: #c0392b; }
+.field-error, #form-message { margin: 0; font-size: 0.9rem; color: #c0392b; }
 .field-error:empty, #form-message:empty { display: none; }
-.booking-form button {
-  justify-self: start;
-  font: inherit;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 6px;
-  background: #333;
-  color: #fff;
-  cursor: pointer;
-}
-.booking-form button:disabled { opacity: 0.6; cursor: wait; }
+
+@media (max-width: 480px) { body { padding: 16px; } }
