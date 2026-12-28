@@ -1,4 +1,4 @@
-import { getTechnicians, getBookings, getReminders, cancelBooking } from "./apiServices.js";
+import { getTechnicians, getBookings, getReminders, cancelBooking } from "./services/apiService.js";
 import { loadInto, showSuccessToast, showErrorToast } from "./ui.js";
 import { initBookingForm } from "./bookingForm.js";
 
@@ -23,14 +23,18 @@ function actionButton(label, onClick) {
 
 async function removeBooking(booking, button) {
   if (form.isBusy() || !confirm(`Delete "${booking.title}"?`)) return;
-  button.disabled = true;
+
+  const card = button.closest(".booking-card");
+  card.style.display = "none";
+
   try {
     await cancelBooking(booking.id);
+    card.remove();
     form.forget(booking.id);
     showSuccessToast("Booking deleted.");
-    loadBookings();
+    if (!bookingsList.querySelector(".booking-card")) loadBookings();
   } catch (error) {
-    button.disabled = false;
+    card.style.display = ""; // rollback
     showErrorToast(`Couldn't delete the booking. ${error.message}`);
   }
 }

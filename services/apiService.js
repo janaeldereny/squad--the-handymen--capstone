@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:5000/api/"
+const BASE_URL = "http://localhost:5000/api/v1";
 
 const TECHNICIANS = "/users";
 const BOOKINGS = "/activities";
